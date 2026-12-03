@@ -1,5 +1,9 @@
 # Sakshi — Creative Web Developer Portfolio
 
+<div align="center">
+  <img src="public/assets/aistudio/opt/footer_bg.webp" alt="Sakshi Portfolio Preview" width="100%" />
+</div>
+
 A high-performance, interactive developer portfolio built with **React 19**, **TypeScript**, **Vite**, and **Tailwind CSS v4**. Designed with an asymmetric editorial layout combining WebGL shaders, custom 2D/3D canvas physics, GSAP scroll choreography, and Motion transitions.
 
 ---
@@ -21,13 +25,19 @@ A high-performance, interactive developer portfolio built with **React 19**, **T
 
 ## Tech Stack
 
-| Category | Technologies |
-| --- | --- |
-| **Core** | React 19, TypeScript 5.8, Vite 6 |
-| **Styling** | Tailwind CSS v4 (`@tailwindcss/vite`), `clsx`, `tailwind-merge` |
-| **Animation & Scroll** | Motion (`motion/react`), GSAP + `@gsap/react` (`ScrollTrigger`), Lenis (`lenis/react`) |
-| **Graphics & Shaders** | `ogl` (WebGL specular shaders), Custom HTML5 Canvas 3D projection |
-| **Icons & Typography** | `lucide-react`, Barlow, Barlow Semi Condensed, JetBrains Mono |
+<p align="left">
+  <img src="https://img.shields.io/badge/React_19-20232A?style=for-the-badge&logo=react&logoColor=61DAFB" alt="React 19" />
+  <img src="https://img.shields.io/badge/TypeScript-007ACC?style=for-the-badge&logo=typescript&logoColor=white" alt="TypeScript" />
+  <img src="https://img.shields.io/badge/Vite-646CFF?style=for-the-badge&logo=vite&logoColor=white" alt="Vite" />
+  <img src="https://img.shields.io/badge/Tailwind_CSS-38B2AC?style=for-the-badge&logo=tailwind-css&logoColor=white" alt="Tailwind CSS" />
+  <img src="https://img.shields.io/badge/GSAP-88CE02?style=for-the-badge&logo=greensock&logoColor=black" alt="GSAP" />
+  <img src="https://img.shields.io/badge/Motion-0055FF?style=for-the-badge&logo=framer&logoColor=white" alt="Motion" />
+  <img src="https://img.shields.io/badge/Lenis_Scroll-111111?style=for-the-badge&logo=javascript&logoColor=white" alt="Lenis Smooth Scroll" />
+  <img src="https://img.shields.io/badge/WebGL_%2F_OGL-990000?style=for-the-badge&logo=webgl&logoColor=white" alt="WebGL / OGL" />
+  <img src="https://img.shields.io/badge/HTML5_Canvas-E34F26?style=for-the-badge&logo=html5&logoColor=white" alt="HTML5 Canvas" />
+  <img src="https://img.shields.io/badge/Lucide_Icons-F56565?style=for-the-badge&logo=lucide&logoColor=white" alt="Lucide Icons" />
+  <img src="https://img.shields.io/badge/Node.js-339933?style=for-the-badge&logo=nodedotjs&logoColor=white" alt="Node.js" />
+</p>
 
 ---
 
@@ -121,4 +131,4 @@ See `.env.example` for optional environment configuration when extending or cust
 
 ## License
 
-Licensed under the Apache License 2.0. See source file headers for details.
+This project is licensed under the **MIT License** — see the [LICENSE](./LICENSE) file for details.
