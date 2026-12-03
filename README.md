@@ -1,7 +1,6 @@
-# Sakshi — Creative Web Developer Portfolio
-
 <div align="center">
-  <img src="public/assets/aistudio/opt/footer_bg.webp" alt="Sakshi Portfolio Preview" width="100%" />
+  <img src="public/assets/aistudio/opt/sj_logo.webp" alt="Sakshi SJ Favicon" width="88" />
+  <h1>Sakshi — Creative Web Developer Portfolio</h1>
 </div>
 
 A high-performance, interactive developer portfolio built with **React 19**, **TypeScript**, **Vite**, and **Tailwind CSS v4**. Designed with an asymmetric editorial layout combining WebGL shaders, custom 2D/3D canvas physics, GSAP scroll choreography, and Motion transitions.
