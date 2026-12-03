@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { Suspense, lazy, useEffect, useId, useRef, useState } from "react";
+import React, { Suspense, lazy, useEffect, useRef, useState } from "react";
 import TrueFocus from "./components/TrueFocus";
 import GradualBlur from "./components/GradualBlur";
 import type { CardStackItem } from "./components/ui/card-stack";
@@ -11,7 +11,8 @@ import SpecularButton from "./components/SpecularButton";
 import BubbleMenu from "./components/BubbleMenu";
 import BlurText from "./components/BlurText";
 import FlowerCTAWrapper from "./components/FlowerClusterPopup";
-import Masonry, { type MasonryItem } from "./components/Masonry";
+import ProofArcMarquee from "./components/ProofArcMarquee";
+import PublishedProjectsShowcase, { type PublishedProjectItem } from "./components/PublishedProjectsShowcase";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
@@ -27,7 +28,6 @@ import {
   Mail, 
   Linkedin, 
   ExternalLink, 
-  ChevronUp,
   X,
   Send,
   Calendar,
@@ -48,48 +48,24 @@ const UNPUBLISHED_PROJECTS = [
     name: "Infix",
     description: "A creative streetwear and DIY clothing storefront concept exploring modular garment customization and editorial lookbook layouts.",
     mainImg: "https://i.pinimg.com/736x/43/4e/94/434e9422da4800c264bb84c0a6c592b6.jpg",
-    gallery: [
-      "https://images.unsplash.com/photo-1677442136019-21780ecad995?auto=format&fit=crop&q=80&w=800",
-      "https://images.unsplash.com/photo-1676299081847-824916de030a?auto=format&fit=crop&q=80&w=800",
-      "https://images.unsplash.com/photo-1675271591211-126ad94e495d?auto=format&fit=crop&q=80&w=800",
-      "https://images.unsplash.com/photo-1674027444485-cec3da58eef4?auto=format&fit=crop&q=80&w=800"
-    ]
   },
   {
     id: 2,
     name: "Homaker",
     description: "An architectural home planning and living-space discovery prototype combining curated interiors with interactive layout previews.",
     mainImg: "https://i.pinimg.com/736x/04/41/4e/04414e1ec1ce7b787899ffbf5256fca1.jpg",
-    gallery: [
-      "https://images.unsplash.com/photo-1639762681485-074b7f938ba0?auto=format&fit=crop&q=80&w=800",
-      "https://images.unsplash.com/photo-1621761191319-c6fb62004009?auto=format&fit=crop&q=80&w=800",
-      "https://images.unsplash.com/photo-1622639225985-84f88729ac12?auto=format&fit=crop&q=80&w=800",
-      "https://images.unsplash.com/photo-1620321023374-d1a68fbc720d?auto=format&fit=crop&q=80&w=800"
-    ]
   },
   {
     id: 3,
     name: "Inspirova",
     description: "A Pinterest-style visual discovery platform crafted for artists to collect sketching references, studies, and curated moodboards.",
     mainImg: "https://i.pinimg.com/736x/2b/db/49/2bdb494c326e66846293cecafe4273b2.jpg",
-    gallery: [
-      "https://images.unsplash.com/photo-1576091160550-2173dba999ef?auto=format&fit=crop&q=80&w=800",
-      "https://images.unsplash.com/photo-1505751172107-573957a243b0?auto=format&fit=crop&q=80&w=800",
-      "https://images.unsplash.com/photo-1551076805-e1869033e561?auto=format&fit=crop&q=80&w=800",
-      "https://images.unsplash.com/photo-1551601651-2a8555f1a136?auto=format&fit=crop&q=80&w=800"
-    ]
   },
   {
     id: 4,
     name: "Fairy-Topia",
     description: "An illustrated interactive fantasy realm prototype blending atmospheric motion design, character lore, and storybook exploration.",
     mainImg: "https://i.pinimg.com/736x/03/85/18/03851844e7e77c3e605cbd93cf8d2a60.jpg",
-    gallery: [
-      "https://images.unsplash.com/photo-1560518883-ce09059eeffa?auto=format&fit=crop&q=80&w=800",
-      "https://images.unsplash.com/photo-1512917774080-9991f1c4c750?auto=format&fit=crop&q=80&w=800",
-      "https://images.unsplash.com/photo-1484154218962-a197022b5858?auto=format&fit=crop&q=80&w=800",
-      "https://images.unsplash.com/photo-1493663284031-b7e3aefcae8e?auto=format&fit=crop&q=80&w=800"
-    ]
   }
 ];
 
@@ -154,331 +130,123 @@ const PROOF_ITEMS: ProofItem[] = [
   }
 ];
 
-const PUBLISHED_PROJECTS: MasonryItem[] = [
+const PUBLISHED_PROJECTS: PublishedProjectItem[] = [
   {
     id: "pub-1",
     img: "/assets/aistudio/opt/Untitled7_20261123011958_538ac064.webp",
     url: "https://solo-leveling-system-xi.vercel.app",
-    height: 540,
     title: "Solo Leveling System",
     desc: "A gamified task management and learning platform featuring XP progression, daily quests, and adaptive study workflows.",
-    stack: ["React", "Firebase", "Gemini API"],
-    imageFit: "contain",
-    bgColor: "#ffffff"
+    stack: ["React", "Firebase", "Gemini API"]
   },
   {
     id: "pub-2",
     img: "/assets/aistudio/opt/Untitled7_20261123011439_0b364adf.webp",
-    url: "https://example.com/infix-clothing",
-    height: 540,
+    url: "https://election-explorer-the-guide.vercel.app",
     title: "Election Explorer",
     desc: "A useful website for individuals which are trying to understand elections and are first time voters via a simulation.",
-    stack: ["React", "Firebase"],
-    imageFit: "contain",
-    bgColor: "#ffffff"
+    stack: ["React", "Firebase"]
   },
   {
     id: "pub-3",
     img: "/assets/aistudio/opt/Untitled7_20261123005155_2617deeb.webp",
     url: "https://cook-book-psi.vercel.app",
-    height: 560,
     title: "Cookbook - Recipe Book & Planner",
     desc: "A curated recipe library and weekly meal planner equipped with an interactive macro and nutrition evaluator.",
-    stack: ["TypeScript", "React", "Gemini API"],
-    imageFit: "contain",
-    bgColor: "#ffffff"
+    stack: ["TypeScript", "React", "Gemini API"]
   },
   {
     id: "pub-4",
     img: "/assets/aistudio/opt/Untitled7_20261123010249_d4fc6863.webp",
     url: "https://floral-spectrum.vercel.app",
-    height: 560,
     title: "Floral Spectrum",
     desc: "An interactive botanical reference platform built for botanists to explore rare species, taxonomy, and floral traits.",
-    stack: ["React", "TailwindCSS"],
-    imageFit: "contain",
-    bgColor: "#ffffff"
+    stack: ["React", "TailwindCSS"]
   }
 ];
 
 function ProofFlipCard({ item }: { item: ProofItem; key?: React.Key }) {
-  const [isFlipped, setIsFlipped] = useState(false);
-  const [isHovered, setIsHovered] = useState(false);
-  const cardUid = useId().replace(/:/g, "");
+  const [overrideFace, setOverrideFace] = useState<"raw" | "enhanced" | null>(null);
+  const cardRef = useRef<HTMLDivElement>(null);
+  const isFlipped = overrideFace !== null;
 
   useEffect(() => {
-    // Auto-flip after 4.5 seconds when hovering over the raw front card
-    if (isHovered && !isFlipped) {
-      const timer = setTimeout(() => {
-        setIsFlipped(true);
-      }, 4500);
-      return () => clearTimeout(timer);
-    }
-  }, [isHovered, isFlipped]);
+    const slotEl = cardRef.current?.closest("[data-phase]");
+    if (!slotEl) return;
+    const handleReset = () => setOverrideFace(null);
+    slotEl.addEventListener("arc-wrap-reset", handleReset);
+    return () => slotEl.removeEventListener("arc-wrap-reset", handleReset);
+  }, []);
+
+  const handleToggle = () => {
+    setOverrideFace((prev) => {
+      if (prev !== null) return null;
+      const slotEl = cardRef.current?.closest("[data-phase]") as HTMLElement | null;
+      const revealVal = slotEl
+        ? parseFloat(getComputedStyle(slotEl).getPropertyValue("--after-reveal") || "0")
+        : 0;
+      return revealVal >= 0.5 ? "raw" : "enhanced";
+    });
+  };
 
   return (
-    <div 
+    <div
+      ref={cardRef}
       role="button"
       tabIndex={0}
       aria-pressed={isFlipped}
-      aria-label={`${item.title} — ${isFlipped ? "showing enhanced UI, click to view raw AI output" : "showing raw AI output, click to view enhanced UI"}`}
-      onClick={() => setIsFlipped(!isFlipped)} 
+      aria-label={`${item.title} — Before and After preview`}
+      onClick={handleToggle}
       onKeyDown={(e) => {
         if (e.key === "Enter" || e.key === " ") {
           e.preventDefault();
-          setIsFlipped((f) => !f);
+          handleToggle();
         }
       }}
-      onMouseEnter={() => setIsHovered(true)}
-      onMouseLeave={() => setIsHovered(false)}
-      className="flip-card-container group h-[430px] sm:h-[440px] w-full select-none cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#E07A5F] rounded-3xl"
+      className="flip-card-container h-[430px] sm:h-[440px] xl:h-[480px] 2xl:h-[520px] w-full select-none cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#E07A5F] rounded-3xl"
     >
-      <div className={`flip-card rounded-3xl shadow-2xl ${isFlipped ? 'is-flipped' : ''}`}>
-        
-        {/* FRONT CARD: RAW AI OUTPUT */}
-        <div className="flip-card-front rounded-3xl overflow-hidden border border-rose-900/40 bg-[#1A080D] flex flex-col shadow-2xl relative">
-          {/* Top/Main Image Frame: Unobstructed with curvy top wave border */}
-          <div className="relative flex-1 overflow-hidden">
-            <img 
-              src={item.rawImg} 
-              alt={`${item.title} Raw AI Draft`} 
-              loading="lazy"
+      <div className={`flip-card rounded-3xl shadow-2xl ${isFlipped ? "is-flipped" : ""}`}>
+        {/* FRONT: Simple images with middle-line Before -> After transition only */}
+        <div className="flip-card-front rounded-3xl overflow-hidden border border-white/15 bg-[#1A080D] relative">
+          <img
+            src={item.rawImg}
+            alt={`${item.title} Before`}
+            loading="eager"
+            decoding="async"
+            className="w-full h-full object-cover"
+            referrerPolicy="no-referrer"
+          />
+
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 pointer-events-none"
+            style={{
+              clipPath: "inset(0 0 0 calc((1 - var(--after-reveal, 0)) * 100%))",
+              WebkitClipPath: "inset(0 0 0 calc((1 - var(--after-reveal, 0)) * 100%))",
+            }}
+          >
+            <img
+              src={item.enhancedImg}
+              alt={`${item.title} After`}
+              loading="eager"
               decoding="async"
-              className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
+              className="w-full h-full object-cover"
               referrerPolicy="no-referrer"
             />
-
-            {/* Upper Layered Curvy Wave Border (matching #proof section wave dividers) */}
-            <div className="absolute top-0 left-0 right-0 w-full overflow-hidden leading-none z-10 pointer-events-none -translate-y-[1px]">
-              <svg
-                className="relative block w-full h-11"
-                viewBox="0 0 400 44"
-                preserveAspectRatio="none"
-              >
-                <defs>
-                  <filter id={`cardTopBlurFront-${cardUid}`} x="-10%" y="-10%" width="120%" height="120%">
-                    <feGaussianBlur stdDeviation="2.5" />
-                  </filter>
-                  <linearGradient id={`cardTopGrad1Front-${cardUid}`} x1="0%" y1="0%" x2="100%" y2="100%">
-                    <stop offset="0%" stopColor="#8C2D40" stopOpacity="0.88" />
-                    <stop offset="50%" stopColor="#E07A5F" stopOpacity="0.7" />
-                    <stop offset="100%" stopColor="#6B1D2F" stopOpacity="0.88" />
-                  </linearGradient>
-                  <linearGradient id={`cardTopGrad2Front-${cardUid}`} x1="0%" y1="0%" x2="100%" y2="50%">
-                    <stop offset="0%" stopColor="#E07A5F" stopOpacity="0.82" />
-                    <stop offset="100%" stopColor="#8C2D40" stopOpacity="0.65" />
-                  </linearGradient>
-                  <linearGradient id={`cardTopGrad3Front-${cardUid}`} x1="0%" y1="0%" x2="100%" y2="100%">
-                    <stop offset="0%" stopColor="#6B1D2F" stopOpacity="0.92" />
-                    <stop offset="100%" stopColor="#3D121B" stopOpacity="0.85" />
-                  </linearGradient>
-                </defs>
-                <path
-                  d="M0,0 L400,0 L400,36 C333,7 266,43 200,23 C133,3 66,36 0,14 Z"
-                  fill={`url(#cardTopGrad1Front-${cardUid})`}
-                  filter={`url(#cardTopBlurFront-${cardUid})`}
-                />
-                <path
-                  d="M0,0 L400,0 L400,30 C333,10 266,36 200,20 C133,4 66,30 0,11 Z"
-                  fill={`url(#cardTopGrad1Front-${cardUid})`}
-                />
-                <path
-                  d="M0,0 L400,0 L400,22 C320,40 236,7 153,28 C78,44 33,14 0,25 Z"
-                  fill={`url(#cardTopGrad2Front-${cardUid})`}
-                />
-                <path
-                  d="M0,0 L400,0 L400,11 C305,27 222,4 125,20 C70,30 28,7 0,14 Z"
-                  fill={`url(#cardTopGrad3Front-${cardUid})`}
-                />
-                <path
-                  d="M0,0 L400,0 L400,15 C305,34 208,6 111,26 C55,36 22,15 0,18 Z"
-                  fill="#1A080D"
-                />
-              </svg>
-            </div>
-
-            <div className="absolute top-11 left-3.5 z-10">
-              <span className="inline-flex items-center space-x-1.5 bg-rose-950/85 border border-rose-700/60 text-rose-200 px-3.5 py-1 rounded-full text-xs font-bold uppercase tracking-wider backdrop-blur-md shadow-md">
-                <span className="w-2 h-2 rounded-full bg-rose-400 animate-pulse" />
-                <span>Raw AI Output</span>
-              </span>
-            </div>
-          </div>
-
-          {/* Bottom Caption Bar with Curvy Top Wave Transition + Hover Details */}
-          <div className="relative z-10 shrink-0 bg-[#1A080D] px-5 pt-2 pb-3.5">
-            <div className="absolute -top-5 left-0 right-0 w-full overflow-hidden leading-none pointer-events-none z-10 translate-y-[1px]">
-              <svg className="relative block w-full h-5" viewBox="0 0 400 22" preserveAspectRatio="none">
-                <path
-                  d="M0,22 L400,22 L400,6 C315,18 225,2 140,13 C75,21 30,5 0,10 Z"
-                  fill="#8C2D40"
-                  fillOpacity="0.65"
-                />
-                <path
-                  d="M0,22 L400,22 L400,10 C315,20 225,5 140,15 C75,22 30,8 0,13 Z"
-                  fill="#1A080D"
-                />
-              </svg>
-            </div>
-
-            <div
-              className="absolute bottom-full left-0 right-0 z-[5] bg-[#6B1D2F]/65 backdrop-blur-md px-5 pt-6 pb-6 opacity-0 translate-y-2 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-300 ease-out pointer-events-none"
-              style={{
-                maskImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 140' preserveAspectRatio='none'%3E%3Cpath d='M0,16 C65,28 130,3 210,14 C290,25 345,4 400,12 L400,140 L0,140 Z' fill='black'/%3E%3C/svg%3E")`,
-                WebkitMaskImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 140' preserveAspectRatio='none'%3E%3Cpath d='M0,16 C65,28 130,3 210,14 C290,25 345,4 400,12 L400,140 L0,140 Z' fill='black'/%3E%3C/svg%3E")`,
-                maskSize: '100% 100%',
-                WebkitMaskSize: '100% 100%',
-              }}
-            >
-              <svg
-                className="absolute top-0 left-0 right-0 w-full h-5 pointer-events-none"
-                viewBox="0 0 400 24"
-                preserveAspectRatio="none"
-              >
-                <path
-                  d="M0,14 C65,24 130,3 210,12 C290,21 345,4 400,10"
-                  fill="none"
-                  stroke="#E07A5F"
-                  strokeOpacity="0.6"
-                  strokeWidth="2.5"
-                />
-              </svg>
-              <span className="font-extrabold uppercase text-[10px] text-rose-200 block mb-0.5 tracking-wider drop-shadow-sm">
-                Raw Output Issues:
-              </span>
-              <p className="text-white text-xs md:text-sm leading-relaxed drop-shadow-sm">
-                {item.rawText}
-              </p>
-            </div>
-
-            <h4 className="relative z-10 text-lg xl:text-xl font-bold text-white tracking-tight truncate">
-              {item.title}
-            </h4>
           </div>
         </div>
 
-        {/* BACK CARD: ENHANCED UI OUTPUT */}
-        <div className="flip-card-back rounded-3xl overflow-hidden border border-emerald-500/50 bg-[#1A080D] flex flex-col shadow-2xl relative">
-          {/* Top/Main Image Frame: Unobstructed with curvy top wave border */}
-          <div className="relative flex-1 overflow-hidden">
-            <img 
-              src={item.enhancedImg} 
-              alt={`${item.title} Enhanced Interface`} 
-              loading="lazy"
-              decoding="async"
-              className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
-              referrerPolicy="no-referrer"
-            />
-
-            {/* Upper Layered Curvy Wave Border (matching #proof section wave dividers) */}
-            <div className="absolute top-0 left-0 right-0 w-full overflow-hidden leading-none z-10 pointer-events-none -translate-y-[1px]">
-              <svg
-                className="relative block w-full h-11"
-                viewBox="0 0 400 44"
-                preserveAspectRatio="none"
-              >
-                <defs>
-                  <filter id={`cardTopBlurBack-${cardUid}`} x="-10%" y="-10%" width="120%" height="120%">
-                    <feGaussianBlur stdDeviation="2.5" />
-                  </filter>
-                  <linearGradient id={`cardTopGrad1Back-${cardUid}`} x1="0%" y1="0%" x2="100%" y2="100%">
-                    <stop offset="0%" stopColor="#8C2D40" stopOpacity="0.88" />
-                    <stop offset="50%" stopColor="#E07A5F" stopOpacity="0.7" />
-                    <stop offset="100%" stopColor="#6B1D2F" stopOpacity="0.88" />
-                  </linearGradient>
-                  <linearGradient id={`cardTopGrad2Back-${cardUid}`} x1="0%" y1="0%" x2="100%" y2="50%">
-                    <stop offset="0%" stopColor="#E07A5F" stopOpacity="0.82" />
-                    <stop offset="100%" stopColor="#8C2D40" stopOpacity="0.65" />
-                  </linearGradient>
-                  <linearGradient id={`cardTopGrad3Back-${cardUid}`} x1="0%" y1="0%" x2="100%" y2="100%">
-                    <stop offset="0%" stopColor="#6B1D2F" stopOpacity="0.92" />
-                    <stop offset="100%" stopColor="#3D121B" stopOpacity="0.85" />
-                  </linearGradient>
-                </defs>
-                <path
-                  d="M0,0 L400,0 L400,36 C333,7 266,43 200,23 C133,3 66,36 0,14 Z"
-                  fill={`url(#cardTopGrad1Back-${cardUid})`}
-                  filter={`url(#cardTopBlurBack-${cardUid})`}
-                />
-                <path
-                  d="M0,0 L400,0 L400,30 C333,10 266,36 200,20 C133,4 66,30 0,11 Z"
-                  fill={`url(#cardTopGrad1Back-${cardUid})`}
-                />
-                <path
-                  d="M0,0 L400,0 L400,22 C320,40 236,7 153,28 C78,44 33,14 0,25 Z"
-                  fill={`url(#cardTopGrad2Back-${cardUid})`}
-                />
-                <path
-                  d="M0,0 L400,0 L400,11 C305,27 222,4 125,20 C70,30 28,7 0,14 Z"
-                  fill={`url(#cardTopGrad3Back-${cardUid})`}
-                />
-                <path
-                  d="M0,0 L400,0 L400,15 C305,34 208,6 111,26 C55,36 22,15 0,18 Z"
-                  fill="#1A080D"
-                />
-              </svg>
-            </div>
-
-            <div className="absolute top-11 left-3.5 z-10">
-              <span className="inline-flex items-center space-x-1.5 bg-emerald-950/85 border border-emerald-600/60 text-emerald-200 px-3.5 py-1 rounded-full text-xs font-bold uppercase tracking-wider backdrop-blur-md shadow-md">
-                <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-                <span>Enhanced UI</span>
-              </span>
-            </div>
-          </div>
-
-          {/* Bottom Caption Bar with Curvy Top Wave Transition + Hover Details */}
-          <div className="relative z-10 shrink-0 bg-[#1A080D] px-5 pt-2 pb-3.5">
-            <div className="absolute -top-5 left-0 right-0 w-full overflow-hidden leading-none pointer-events-none z-10 translate-y-[1px]">
-              <svg className="relative block w-full h-5" viewBox="0 0 400 22" preserveAspectRatio="none">
-                <path
-                  d="M0,22 L400,22 L400,6 C315,18 225,2 140,13 C75,21 30,5 0,10 Z"
-                  fill="#8C2D40"
-                  fillOpacity="0.65"
-                />
-                <path
-                  d="M0,22 L400,22 L400,10 C315,20 225,5 140,15 C75,22 30,8 0,13 Z"
-                  fill="#1A080D"
-                />
-              </svg>
-            </div>
-
-            <div
-              className="absolute bottom-full left-0 right-0 z-[5] bg-[#6B1D2F]/65 backdrop-blur-md px-5 pt-6 pb-6 opacity-0 translate-y-2 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-300 ease-out pointer-events-none"
-              style={{
-                maskImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 140' preserveAspectRatio='none'%3E%3Cpath d='M0,16 C65,28 130,3 210,14 C290,25 345,4 400,12 L400,140 L0,140 Z' fill='black'/%3E%3C/svg%3E")`,
-                WebkitMaskImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 140' preserveAspectRatio='none'%3E%3Cpath d='M0,16 C65,28 130,3 210,14 C290,25 345,4 400,12 L400,140 L0,140 Z' fill='black'/%3E%3C/svg%3E")`,
-                maskSize: '100% 100%',
-                WebkitMaskSize: '100% 100%',
-              }}
-            >
-              <svg
-                className="absolute top-0 left-0 right-0 w-full h-5 pointer-events-none"
-                viewBox="0 0 400 24"
-                preserveAspectRatio="none"
-              >
-                <path
-                  d="M0,14 C65,24 130,3 210,12 C290,21 345,4 400,10"
-                  fill="none"
-                  stroke="#E07A5F"
-                  strokeOpacity="0.6"
-                  strokeWidth="2.5"
-                />
-              </svg>
-              <span className="font-extrabold uppercase text-[10px] text-emerald-200 block mb-0.5 tracking-wider drop-shadow-sm">
-                My Refactored Enhancements:
-              </span>
-              <p className="text-white text-xs md:text-sm leading-relaxed drop-shadow-sm">
-                {item.enhancedText}
-              </p>
-            </div>
-
-            <h4 className="relative z-10 text-lg xl:text-xl font-bold text-white tracking-tight truncate">
-              {item.title}
-            </h4>
-          </div>
+        {/* BACK: Clean flipped image view on click */}
+        <div className="flip-card-back rounded-3xl overflow-hidden border border-white/15 bg-[#1A080D]">
+          <img
+            src={overrideFace === "raw" ? item.rawImg : item.enhancedImg}
+            alt={`${item.title} ${overrideFace === "raw" ? "Before" : "After"}`}
+            loading="eager"
+            decoding="async"
+            className="w-full h-full object-cover"
+            referrerPolicy="no-referrer"
+          />
         </div>
-
       </div>
     </div>
   );
@@ -493,8 +261,9 @@ export default function App() {
   const [interviewMessage, setInterviewMessage] = useState("Hi Sakshi,\n\nI am a Tech Lead looking for someone to ship full-stack features rapidly. Your portfolio caught my attention. Let's schedule a 20-minute intro call.");
   const videoRef = useRef<HTMLVideoElement>(null);
   const heroSectionRef = useRef<HTMLElement>(null);
+  const wasPlayingRef = useRef(false);
+  const userToggledAudioRef = useRef(false);
   const [isVideoMuted, setIsVideoMuted] = useState(false);
-  const [showBackToTop, setShowBackToTop] = useState(false);
   const [stackDimensions, setStackDimensions] = useState<{ width: number; height: number }>(() => {
     if (typeof window === "undefined") return { width: 500, height: 355 };
     if (window.innerWidth < 640) return { width: 280, height: 200 };
@@ -529,22 +298,6 @@ export default function App() {
     return () => window.removeEventListener("resize", updateStackDimensions);
   }, []);
 
-  // Show Back-to-Top button only after scrolling past the hero
-  useEffect(() => {
-    let ticking = false;
-    const onScroll = () => {
-      if (ticking) return;
-      ticking = true;
-      requestAnimationFrame(() => {
-        setShowBackToTop(window.scrollY > 450);
-        ticking = false;
-      });
-    };
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
-
   // Keyboard Escape + background scroll lock for open modals
   useEffect(() => {
     const hasModal = Boolean(selectedProject || showInviteModal);
@@ -571,49 +324,120 @@ export default function App() {
     const heroEl = heroSectionRef.current;
     if (!video) return;
 
+    let cancelled = false;
     let heroInView = true;
 
-    video.muted = false;
-    const playPromise = video.play();
-
-    if (playPromise !== undefined) {
-      playPromise
-        .then(() => {
-          setIsVideoMuted(false);
-        })
-        .catch(() => {
-          if (video) {
-            video.muted = true;
-            setIsVideoMuted(true);
-            video.play().catch(() => {});
-          }
-        });
-    }
-
-    const handleFirstInteraction = () => {
-      const v = videoRef.current;
-      if (v && v.muted && heroInView) {
-        v.muted = false;
-        setIsVideoMuted(false);
-        v.play().catch(() => {});
+    // Pause any other <video> elements so audio never overlaps
+    document.querySelectorAll("video").forEach((el) => {
+      if (el !== video) {
+        el.pause();
+        el.muted = true;
       }
-      window.removeEventListener("click", handleFirstInteraction);
-      window.removeEventListener("keydown", handleFirstInteraction);
-      window.removeEventListener("touchstart", handleFirstInteraction);
+    });
+
+    const removeGestureListeners = () => {
+      window.removeEventListener("pointerdown", handleFirstGesture);
+      window.removeEventListener("keydown", handleFirstGesture);
+      window.removeEventListener("touchstart", handleFirstGesture);
     };
 
-    window.addEventListener("click", handleFirstInteraction, { once: true });
-    window.addEventListener("keydown", handleFirstInteraction, { once: true });
-    window.addEventListener("touchstart", handleFirstInteraction, { once: true });
+    const handleFirstGesture = (evt: Event) => {
+      removeGestureListeners();
+      if (cancelled || userToggledAudioRef.current || video.ended) return;
+      const target = evt.target as HTMLElement | null;
+      if (target?.closest("[data-hero-audio-toggle]")) return;
+
+      if (heroInView && !document.hidden && !video.ended) {
+        video.muted = false;
+        setIsVideoMuted(false);
+        if (video.paused) {
+          wasPlayingRef.current = true;
+          video.play().catch(() => {});
+        }
+      }
+    };
+
+    const attachGestureListeners = () => {
+      window.addEventListener("pointerdown", handleFirstGesture, { once: true });
+      window.addEventListener("keydown", handleFirstGesture, { once: true });
+      window.addEventListener("touchstart", handleFirstGesture, { once: true });
+    };
+
+    const startInitialPlayback = async () => {
+      if (cancelled || !heroInView || document.hidden || video.ended) return;
+
+      video.currentTime = 0;
+      video.muted = userToggledAudioRef.current ? video.muted : false;
+
+      try {
+        wasPlayingRef.current = true;
+        await video.play();
+        if (cancelled) {
+          video.pause();
+          return;
+        }
+        setIsVideoMuted(video.muted);
+      } catch {
+        if (cancelled) return;
+        // Browser blocked unmuted autoplay before a gesture; start muted once and unmute on first interaction
+        video.muted = true;
+        setIsVideoMuted(true);
+        attachGestureListeners();
+        if (video.paused && !video.ended) {
+          wasPlayingRef.current = true;
+          video.play().catch(() => {});
+        }
+      }
+    };
+
+    // Defer one animation frame so StrictMode mount->cleanup->remount never creates overlapping audio
+    const rafId = requestAnimationFrame(() => {
+      void startInitialPlayback();
+    });
+
+    const handleEnded = () => {
+      if (cancelled) return;
+      wasPlayingRef.current = false;
+      removeGestureListeners();
+      video.muted = true;
+      setIsVideoMuted(true);
+    };
+
+    const handleVisibilityOrHide = () => {
+      if (cancelled) return;
+      if (document.hidden) {
+        if (!video.paused && !video.ended) {
+          wasPlayingRef.current = true;
+          video.pause();
+        }
+      } else if (heroInView && wasPlayingRef.current && video.paused && !video.ended) {
+        video.play().catch(() => {});
+      }
+    };
+
+    const handlePageHide = () => {
+      if (!video.paused && !video.ended) {
+        wasPlayingRef.current = true;
+      }
+      video.pause();
+    };
+
+    video.addEventListener("ended", handleEnded);
+    document.addEventListener("visibilitychange", handleVisibilityOrHide);
+    window.addEventListener("pagehide", handlePageHide);
 
     const heroObserver = heroEl
       ? new IntersectionObserver(
           (entries) => {
+            if (cancelled) return;
             heroInView = entries.some((entry) => entry.isIntersecting);
-            if (heroInView) {
+            if (!heroInView) {
+              if (!video.paused && !video.ended) {
+                wasPlayingRef.current = true;
+                video.pause();
+              }
+            } else if (!document.hidden && wasPlayingRef.current && video.paused && !video.ended) {
               video.play().catch(() => {});
-            } else {
-              video.pause();
             }
           },
           { threshold: 0.05 }
@@ -625,10 +449,15 @@ export default function App() {
     }
 
     return () => {
+      cancelled = true;
+      cancelAnimationFrame(rafId);
       heroObserver?.disconnect();
-      window.removeEventListener("click", handleFirstInteraction);
-      window.removeEventListener("keydown", handleFirstInteraction);
-      window.removeEventListener("touchstart", handleFirstInteraction);
+      removeGestureListeners();
+      video.removeEventListener("ended", handleEnded);
+      document.removeEventListener("visibilitychange", handleVisibilityOrHide);
+      window.removeEventListener("pagehide", handlePageHide);
+      video.pause();
+      video.muted = true;
     };
   }, []);
 
@@ -636,11 +465,18 @@ export default function App() {
     e.stopPropagation();
     const video = videoRef.current;
     if (!video) return;
-    const nextMuted = !video.muted;
-    video.muted = nextMuted;
-    setIsVideoMuted(nextMuted);
-    if (!nextMuted) {
+    userToggledAudioRef.current = true;
+
+    // Replay from start once with audio whenever paused/ended or muted; otherwise mute active audio
+    if (video.paused || video.ended || video.muted) {
+      video.currentTime = 0;
+      video.muted = false;
+      setIsVideoMuted(false);
+      wasPlayingRef.current = true;
       video.play().catch(() => {});
+    } else {
+      video.muted = true;
+      setIsVideoMuted(true);
     }
   };
 
@@ -804,52 +640,37 @@ export default function App() {
         </div>
       )}
 
-      {/* Project Gallery Modal */}
+      {/* Prototype Concept Intro Modal (Introductory line only, no inner images) */}
       {selectedProject && (
         <div
           className="fixed inset-0 z-[200] flex items-center justify-center p-4 md:p-10"
           role="dialog"
           aria-modal="true"
-          aria-label={`${selectedProject.name} Gallery`}
+          aria-label={`${selectedProject.name} Overview`}
         >
           <div 
             className="absolute inset-0 bg-stone-950/60 backdrop-blur-md transition-opacity" 
             onClick={() => setSelectedProject(null)}
           />
-          <div className="modal-content relative bg-white/85 backdrop-blur-xl border border-white/60 w-full max-w-6xl max-h-[90vh] overflow-y-auto rounded-3xl p-8 md:p-12 shadow-[0_25px_60px_-15px_rgba(0,0,0,0.3)]">
+          <div className="modal-content relative bg-white/95 backdrop-blur-xl border border-stone-200/80 w-full max-w-lg rounded-3xl p-8 md:p-10 shadow-[0_25px_60px_-15px_rgba(0,0,0,0.3)]">
             <button 
               type="button"
               onClick={() => setSelectedProject(null)}
-              aria-label="Close project gallery"
-              className="absolute top-6 right-6 p-2.5 bg-stone-100/60 hover:bg-stone-200/80 rounded-full transition-colors border border-stone-200/50 text-stone-700"
+              aria-label="Close prototype overview"
+              className="absolute top-6 right-6 p-2 bg-stone-100/80 hover:bg-stone-200/80 rounded-full transition-colors text-stone-700"
             >
-              <X size={28} />
+              <X size={22} />
             </button>
-            
-            <div className="mb-8">
-              <h2 className="text-4xl font-bold mb-3">{selectedProject.name}</h2>
-              <p className="text-stone-600 text-base leading-relaxed max-w-3xl">
-                {selectedProject.description || "An in-development prototype exploring high-velocity UI patterns, responsive full-stack architecture, and streamlined user experiences."}
-              </p>
-            </div>
 
-            <div>
-              <Masonry
-                items={selectedProject.gallery.map((img, i) => ({
-                  id: `popup-${selectedProject.id}-${i}`,
-                  img,
-                  height: [420, 320, 480, 360][i % 4] || 380
-                }))}
-                ease="power3.out"
-                duration={0.6}
-                stagger={0.06}
-                animateFrom="bottom"
-                scaleOnHover={true}
-                hoverScale={0.96}
-                blurToFocus={true}
-                colorShiftOnHover={true}
-              />
-            </div>
+            <p className="text-xs font-mono uppercase tracking-widest text-[#8C2D40] font-semibold mb-2">
+              Prototype · In Development
+            </p>
+            <h2 className="text-3xl font-extrabold tracking-tight text-[#1C1917] mb-4 pr-8">
+              {selectedProject.name}
+            </h2>
+            <p className="text-stone-600 text-base leading-relaxed">
+              {selectedProject.description}
+            </p>
           </div>
         </div>
       )}
@@ -883,8 +704,8 @@ export default function App() {
           
           {/* Desktop Navigation Links */}
           <div className="flex space-x-8 text-sm font-semibold uppercase tracking-widest text-slate-800">
-            <a href="#proof" className="hover:text-[#8C2D40] transition-colors">The Proof</a>
             <a href="#projects" className="hover:text-[#8C2D40] transition-colors">Projects</a>
+            <a href="#proof" className="hover:text-[#8C2D40] transition-colors">The Proof</a>
             <a href="#skills" className="hover:text-[#8C2D40] transition-colors">Skills</a>
             <a href="#education" className="hover:text-[#8C2D40] transition-colors">Certifications</a>
           </div>
@@ -912,32 +733,29 @@ export default function App() {
         <div className="md:hidden pointer-events-auto">
           <BubbleMenu 
             logo={
-              <span className="flex items-center gap-1.5 font-extrabold text-xs sm:text-sm tracking-tight text-[#581C24] uppercase">
-                <img
-                  src="/assets/aistudio/opt/sj_logo.webp"
-                  alt="SJ Logo"
-                  width={24}
-                  height={24}
-                  decoding="async"
-                  className="w-6 h-6 rounded-full object-cover scale-110 border border-[#581C24]/20"
-                />
-                <span>SAKSHI</span>
-              </span>
+              <img
+                src="/assets/aistudio/opt/sj_logo.webp"
+                alt="SJ Logo"
+                width={40}
+                height={40}
+                decoding="async"
+                className="pointer-events-auto w-10 h-10 rounded-full object-cover border border-[#581C24]/20 bg-white shadow-sm shrink-0"
+              />
             }
             items={[
-              {
-                label: 'The Proof',
-                href: '#proof',
-                ariaLabel: 'The Proof',
-                rotation: -4,
-                hoverStyles: { bgColor: '#8C2D40', textColor: '#ffffff' }
-              },
               {
                 label: 'Projects',
                 href: '#projects',
                 ariaLabel: 'Projects',
-                rotation: 4,
+                rotation: -4,
                 hoverStyles: { bgColor: '#581C24', textColor: '#ffffff' }
+              },
+              {
+                label: 'The Proof',
+                href: '#proof',
+                ariaLabel: 'The Proof',
+                rotation: 4,
+                hoverStyles: { bgColor: '#8C2D40', textColor: '#ffffff' }
               },
               {
                 label: 'Skills',
@@ -987,23 +805,21 @@ export default function App() {
           </svg>
           <video
             ref={videoRef}
-            autoPlay
-            loop
+            src="/assets/aistudio/opt/hero.mp4"
             muted={isVideoMuted}
             playsInline
             preload="auto"
             poster="/assets/aistudio/opt/hero-poster.webp"
             className="absolute bottom-0 right-0 h-[290px] min-[420px]:h-[320px] sm:h-[380px] md:h-full w-auto max-w-none z-[2] pointer-events-none transform-gpu"
             style={{ clipPath: 'inset(0 0 4px 0)' }}
-          >
-            <source src="/assets/aistudio/opt/hero.mp4" type="video/mp4" />
-          </video>
+          />
           {/* Clean solid white bottom seal bridging seamlessly into the #proof top white wave */}
           <div className="absolute bottom-0 left-0 right-0 h-[10px] bg-white z-[5] pointer-events-none" />
         </div>
 
         {/* Interactive Audio Toggle Pill */}
         <button
+          data-hero-audio-toggle
           onClick={toggleVideoAudio}
           className="absolute bottom-5 left-5 sm:bottom-8 sm:left-8 md:left-auto md:bottom-12 md:right-10 z-30 flex items-center space-x-2 px-3.5 py-2 rounded-full bg-stone-900/85 hover:bg-[#8C2D40] text-white text-xs font-mono font-semibold backdrop-blur-md border border-white/30 shadow-lg cursor-pointer transition-all duration-300 hover:scale-105 active:scale-95"
           title={isVideoMuted ? "Click to play audio" : "Click to mute audio"}
@@ -1056,8 +872,69 @@ export default function App() {
         </div>
       </section>
 
-      {/* The Proof Section: 2 Subsections (UI Enhancements & Code Audit Diff) */}
-      <section id="proof" className="-mt-[2px] pt-36 pb-40 px-6 md:px-20 bg-[#2B0B12] text-white relative overflow-hidden">
+      {/* Projects Section - Shipped Proof */}
+      <section id="projects" className="py-32 px-6 md:px-20 bg-white overflow-x-clip">
+        <div className="max-w-6xl mx-auto">
+          <div className="flex items-center space-x-4 mb-4">
+            <div className="h-[1px] w-12 bg-[#6B1D2F]" />
+            <span className="text-[#8C2D40] font-bold uppercase tracking-widest text-lg">Proof of Shipment</span>
+          </div>
+          
+          <div className="mb-12">
+            <h2 className="text-4xl md:text-5xl font-extrabold tracking-tight text-[#1C1917]">
+              Published Projects
+            </h2>
+          </div>
+
+          {/* Published Projects: Scroll-Synced TextRotate Showcase */}
+          <div className="mb-24">
+            <PublishedProjectsShowcase projects={PUBLISHED_PROJECTS} />
+          </div>
+
+          {/* In Development Prototypes */}
+          <div>
+            <h3 className="text-2xl font-bold mb-6 text-[#1C1917]">Prototypes & Concepts in Development</h3>
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-3.5 sm:gap-4 md:gap-6 pt-2 pb-4">
+              {UNPUBLISHED_PROJECTS.map((project) => (
+                <div 
+                  key={project.id}
+                  role="button"
+                  tabIndex={0}
+                  aria-label={`Read ${project.name} prototype introduction`}
+                  className="unpublished-project-card relative aspect-square rounded-2xl overflow-hidden border border-stone-200/40 md:border-stone-200/60 bg-stone-50 flex items-center justify-center cursor-pointer group shadow-sm hover:shadow-md transition-shadow duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#8C2D40]"
+                  onClick={() => setSelectedProject(project)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" || e.key === " ") {
+                      e.preventDefault();
+                      setSelectedProject(project);
+                    }
+                  }}
+                >
+                  <img 
+                    src={project.mainImg} 
+                    alt={project.name} 
+                    loading="lazy"
+                    decoding="async"
+                    className="prototype-hover-img w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" 
+                    referrerPolicy="no-referrer" 
+                  />
+                  <div className="absolute inset-x-0 bottom-0 pt-14 pb-3.5 px-3.5 bg-gradient-to-t from-black/90 via-black/60 to-transparent pointer-events-none flex flex-col justify-end gap-1">
+                    <h4 className="text-white text-sm sm:text-base font-bold tracking-tight leading-snug drop-shadow-sm truncate">
+                      {project.name}
+                    </h4>
+                    <p className="text-stone-200/90 text-[11px] sm:text-xs leading-snug line-clamp-2">
+                      {project.description}
+                    </p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* The Proof Section: AI Speed + Human Engineering */}
+      <section id="proof" className="-mt-[2px] pt-36 pb-40 xl:pt-44 xl:pb-48 2xl:pt-48 2xl:pb-52 px-6 md:px-20 bg-[#2B0B12] text-white relative overflow-hidden">
         {/* Top Outer Padding Gradient Ambient Overlay */}
         <div className="absolute top-0 left-0 right-0 h-48 bg-gradient-to-b from-[#8C2D40]/35 via-[#6B1D2F]/20 to-transparent pointer-events-none z-10" />
         <div className="absolute top-0 left-1/3 w-[600px] h-[220px] bg-gradient-to-r from-[#8C2D40]/50 via-[#E07A5F]/35 to-[#6B1D2F]/45 rounded-full blur-3xl pointer-events-none z-10" />
@@ -1069,7 +946,7 @@ export default function App() {
         {/* Top Wave Curve Divider */}
         <div className="absolute top-0 left-0 right-0 w-full overflow-hidden leading-none z-20 pointer-events-none -translate-y-[2px]">
           <svg 
-            className="relative block w-full h-[80px] sm:h-[120px] md:h-[150px]" 
+            className="relative block w-full h-[80px] sm:h-[120px] md:h-[150px] xl:h-[180px]" 
             viewBox="0 0 1440 130" 
             preserveAspectRatio="none"
           >
@@ -1124,7 +1001,7 @@ export default function App() {
         {/* Bottom Wave Curve Divider */}
         <div className="absolute bottom-0 left-0 right-0 w-full overflow-hidden leading-none z-20 pointer-events-none translate-y-[1px]">
           <svg 
-            className="relative block w-full h-[80px] sm:h-[120px] md:h-[150px]" 
+            className="relative block w-full h-[80px] sm:h-[120px] md:h-[150px] xl:h-[180px]" 
             viewBox="0 0 1440 130" 
             preserveAspectRatio="none"
           >
@@ -1180,10 +1057,10 @@ export default function App() {
         <div className="absolute -top-40 -left-40 w-96 h-96 bg-[#6B1D2F]/25 rounded-full blur-3xl pointer-events-none" />
         <div className="absolute -bottom-40 -right-40 w-96 h-96 bg-rose-950/30 rounded-full blur-3xl pointer-events-none" />
 
-        <div className="max-w-6xl mx-auto relative z-10">
+        <div className="max-w-6xl xl:max-w-7xl 2xl:max-w-[1440px] mx-auto relative z-10">
           {/* Main Proof Section Header */}
-          <div className="text-center max-w-3xl mx-auto mb-16">
-            <h2 className="text-3xl md:text-5xl font-extrabold tracking-tight mb-4 flex justify-center text-white">
+          <div className="text-center max-w-3xl xl:max-w-4xl 2xl:max-w-5xl mx-auto mb-14 md:mb-16 xl:mb-20 px-2">
+            <h2 className="text-3xl sm:text-4xl md:text-5xl xl:text-6xl font-extrabold tracking-tight mb-4 xl:mb-6 flex justify-center text-white">
               <TrueFocus 
                 sentence="AI Speed + | Human Engineering" 
                 separator=" | "
@@ -1193,87 +1070,19 @@ export default function App() {
                 pauseBetweenAnimations={1} 
               />
             </h2>
-            <p className="text-gray-400 text-base md:text-lg leading-relaxed">
+            <p className="text-gray-400 text-base sm:text-lg xl:text-xl 2xl:text-2xl leading-relaxed max-w-2xl xl:max-w-3xl 2xl:max-w-4xl mx-auto">
               Explore how I leverage AI for initial velocity while taking full control over UI craftsmanship and code safety.
             </p>
           </div>
 
-          {/* 3 Distinct UI Enhancement Showcase 3D Flip Cards */}
+          {/* Straight Marquee of Before/After Proof Cards */}
           <div>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8 [&>*:last-child]:md:col-span-2 [&>*:last-child]:lg:col-span-1">
-              {PROOF_ITEMS.map((item, idx) => (
-                <ProofFlipCard key={idx} item={item} />
-              ))}
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Projects Section - Shipped Proof */}
-      <section id="projects" className="py-32 px-6 md:px-20 bg-white overflow-x-clip">
-        <div className="max-w-6xl mx-auto">
-          <div className="flex items-center space-x-4 mb-4">
-            <div className="h-[1px] w-12 bg-[#6B1D2F]" />
-            <span className="text-[#8C2D40] font-bold uppercase tracking-widest text-lg">Proof of Shipment</span>
-          </div>
-          
-          <div className="mb-12">
-            <h2 className="text-4xl md:text-5xl font-extrabold tracking-tight text-[#1C1917]">
-              Published Projects
-            </h2>
-          </div>
-
-          {/* Published Projects: Dynamic Masonry Layout */}
-          <div className="mb-20">
-            <Masonry
-              items={PUBLISHED_PROJECTS}
-              ease="power3.out"
-              duration={0.6}
-              stagger={0.14}
-              animateFrom="alternate"
-              scrollTrigger={true}
-              scaleOnHover={true}
-              hoverScale={0.96}
-              blurToFocus={true}
-              colorShiftOnHover={true}
+            <ProofArcMarquee
+              items={PROOF_ITEMS}
+              cycles={4}
+              speedPxPerSec={42}
+              renderCard={(item) => <ProofFlipCard item={item} />}
             />
-          </div>
-
-          {/* In Development Prototypes */}
-          <div>
-            <h3 className="text-2xl font-bold mb-6 text-[#1C1917]">Prototypes & Concepts in Development</h3>
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-3.5 sm:gap-4 md:gap-6 pt-2 pb-4">
-              {UNPUBLISHED_PROJECTS.map((project) => (
-                <div 
-                  key={project.id}
-                  role="button"
-                  tabIndex={0}
-                  aria-label={`Open ${project.name} prototype gallery`}
-                  className="unpublished-project-card relative aspect-square rounded-2xl overflow-hidden border border-stone-200/40 md:border-stone-200/60 bg-stone-50 flex items-center justify-center cursor-pointer group shadow-sm hover:shadow-md transition-shadow duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#8C2D40]"
-                  onClick={() => setSelectedProject(project)}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter" || e.key === " ") {
-                      e.preventDefault();
-                      setSelectedProject(project);
-                    }
-                  }}
-                >
-                  <img 
-                    src={project.mainImg} 
-                    alt={project.name} 
-                    loading="lazy"
-                    decoding="async"
-                    className="prototype-hover-img w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" 
-                    referrerPolicy="no-referrer" 
-                  />
-                  <div className="absolute inset-x-0 bottom-0 pt-10 pb-3 px-3.5 bg-gradient-to-t from-black/80 via-black/35 to-transparent pointer-events-none flex items-end justify-between">
-                    <h4 className="text-white text-sm sm:text-base font-bold tracking-tight leading-snug drop-shadow-sm truncate">
-                      {project.name}
-                    </h4>
-                  </div>
-                </div>
-              ))}
-            </div>
           </div>
         </div>
       </section>
@@ -1303,31 +1112,33 @@ export default function App() {
 
               {/* Wheel Stage starting directly from left edge */}
               <div className="h-[380px] sm:h-[420px] md:h-[480px] w-full relative bg-transparent overflow-hidden">
-                <OptionWheel
-                  items={[
-                    'Code Ownership',
-                    'Rapid Learning',
-                    'Effective Communication',
-                    'Problem Solving',
-                    'Creative Thinking',
-                    'Client Alignment',
-                    'Adaptability'
-                  ]}
-                  defaultSelected={2}
-                  textColor="#71717a"
-                  activeColor="#000000"
-                  side="left"
-                  fontSize={2.2}
-                  spacing={1.6}
-                  curve={1.2}
-                  tilt={7}
-                  blur={2.5}
-                  fade={0.35}
-                  smoothing={200}
-                  inset={24}
-                  loop={false}
-                  draggable={true}
-                />
+                <Suspense fallback={<div className="w-full h-full" />}>
+                  <OptionWheel
+                    items={[
+                      'Code Ownership',
+                      'Rapid Learning',
+                      'Effective Communication',
+                      'Problem Solving',
+                      'Creative Thinking',
+                      'Client Alignment',
+                      'Adaptability'
+                    ]}
+                    defaultSelected={2}
+                    textColor="#71717a"
+                    activeColor="#000000"
+                    side="left"
+                    fontSize={2.2}
+                    spacing={1.6}
+                    curve={1.2}
+                    tilt={7}
+                    blur={2.5}
+                    fade={0.35}
+                    smoothing={200}
+                    inset={24}
+                    loop={false}
+                    draggable={true}
+                  />
+                </Suspense>
               </div>
             </div>
 
@@ -1659,20 +1470,6 @@ export default function App() {
           </div>
         </div>
       </footer>
-
-      {/* Back to Top Button (shown after scrolling past hero) */}
-      <button 
-        type="button"
-        onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-        className={`fixed bottom-8 right-8 p-4 bg-[#581C24] text-white rounded-full shadow-2xl hover:bg-[#3D1017] hover:scale-110 transition-all duration-300 z-40 ${
-          showBackToTop ? 'opacity-100 translate-y-0 pointer-events-auto' : 'opacity-0 translate-y-4 pointer-events-none'
-        }`}
-        aria-label="Back to Top"
-        aria-hidden={!showBackToTop}
-        tabIndex={showBackToTop ? 0 : -1}
-      >
-        <ChevronUp size={22} />
-      </button>
     </div>
   );
 }

@@ -36,6 +36,7 @@ export interface OptionWheelProps {
   draggable?: boolean;
   soundUrl?: string;
   soundVolume?: number;
+  syncScrollOnMobile?: boolean;
   className?: string;
 }
 
@@ -59,6 +60,7 @@ export const OptionWheel: React.FC<OptionWheelProps> = ({
   draggable = true,
   soundUrl = '',
   soundVolume = 0.5,
+  syncScrollOnMobile = true,
   className = ''
 }) => {
   const rootRef = useRef<HTMLDivElement>(null);
@@ -71,12 +73,28 @@ export const OptionWheel: React.FC<OptionWheelProps> = ({
   const onChangeRef = useRef(onChange);
   const selectedRef = useRef(defaultSelected);
   const wheelTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const mobileSnapTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const dragRef = useRef<{ y: number; start: number; id: number } | null>(null);
   const dragMovedRef = useRef(false);
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const audioUrlRef = useRef('');
   const lastTickRef = useRef(0);
-  const [selectedIndex, setSelectedIndex] = useState(defaultSelected);
+  const [isMobileView, setIsMobileView] = useState<boolean>(() => {
+    if (typeof window === 'undefined') return false;
+    return (
+      window.innerWidth < 768 ||
+      Boolean(window.matchMedia?.('(hover: none), (pointer: coarse)')?.matches)
+    );
+  });
+  const [selectedIndex, setSelectedIndex] = useState(() => {
+    if (typeof window !== 'undefined' && syncScrollOnMobile) {
+      const mobile =
+        window.innerWidth < 768 ||
+        Boolean(window.matchMedia?.('(hover: none), (pointer: coarse)')?.matches);
+      if (mobile) return 0;
+    }
+    return defaultSelected;
+  });
   const [isDragging, setIsDragging] = useState(false);
 
   onChangeRef.current = onChange;
@@ -212,6 +230,95 @@ export const OptionWheel: React.FC<OptionWheelProps> = ({
     [startLoop, playTick]
   );
 
+  // Track mobile/touch viewport for scroll-driven mobile wheel behavior
+  useEffect(() => {
+    const checkMobile = () =>
+      window.innerWidth < 768 ||
+      Boolean(window.matchMedia?.('(hover: none), (pointer: coarse)')?.matches);
+
+    const update = () => setIsMobileView(checkMobile());
+    update();
+
+    const widthMq = window.matchMedia('(max-width: 767px)');
+    const pointerMq = window.matchMedia('(hover: none), (pointer: coarse)');
+    widthMq.addEventListener('change', update);
+    pointerMq.addEventListener('change', update);
+    window.addEventListener('resize', update, { passive: true });
+    return () => {
+      widthMq.removeEventListener('change', update);
+      pointerMq.removeEventListener('change', update);
+      window.removeEventListener('resize', update);
+    };
+  }, []);
+
+  // Initialize position for desktop; mobile uses scroll-sync starting from 0
+  useEffect(() => {
+    if (isMobileView && syncScrollOnMobile) return;
+    posRef.current = defaultSelected;
+    targetRef.current = defaultSelected;
+    selectedRef.current = defaultSelected;
+    setSelectedIndex(defaultSelected);
+    renderFrame();
+  }, [defaultSelected, items.length, isMobileView, syncScrollOnMobile, renderFrame]);
+
+  // Mobile scroll-sync: start from top skill (index 0) and scroll down through all skills as user scrolls down
+  useEffect(() => {
+    if (!isMobileView || !syncScrollOnMobile) return;
+    const el = rootRef.current;
+    if (!el) return;
+
+    let scrollRaf = 0;
+
+    const getProgressTarget = () => {
+      const rect = el.getBoundingClientRect();
+      const vh = window.innerHeight || 800;
+      const maxIdx = Math.max(cfgRef.current.count - 1, 0);
+
+      // Keep top skill (0) active when the list arrives in view (rect.top >= 48% vh),
+      // then roll smoothly to the final skill as the list scrolls upward.
+      const startTop = vh * 0.48;
+      const endTop = -rect.height * 0.35;
+      const raw = (startTop - rect.top) / Math.max(startTop - endTop, 180);
+      const progress = Math.min(Math.max(raw, 0), 1);
+      return progress * maxIdx;
+    };
+
+    // Set initial frame immediately without waiting for animation
+    const initialTarget = getProgressTarget();
+    posRef.current = initialTarget;
+    targetRef.current = initialTarget;
+    const initialIdx = Math.round(initialTarget);
+    selectedRef.current = initialIdx;
+    setSelectedIndex(initialIdx);
+    renderFrame();
+
+    const updateFromScroll = () => {
+      scrollRaf = 0;
+      const nextTarget = getProgressTarget();
+      applyTarget(nextTarget, false);
+
+      if (mobileSnapTimerRef.current) clearTimeout(mobileSnapTimerRef.current);
+      mobileSnapTimerRef.current = setTimeout(() => {
+        applyTarget(targetRef.current, true);
+      }, 180);
+    };
+
+    const onScroll = () => {
+      if (scrollRaf) return;
+      scrollRaf = requestAnimationFrame(updateFromScroll);
+    };
+
+    // Capture phase catches scrolling even if an outer wrapper/iframe scrolls instead of window
+    window.addEventListener('scroll', onScroll, { passive: true, capture: true });
+    window.addEventListener('resize', onScroll, { passive: true });
+    return () => {
+      if (scrollRaf) cancelAnimationFrame(scrollRaf);
+      if (mobileSnapTimerRef.current) clearTimeout(mobileSnapTimerRef.current);
+      window.removeEventListener('scroll', onScroll, { capture: true });
+      window.removeEventListener('resize', onScroll);
+    };
+  }, [isMobileView, syncScrollOnMobile, items.length, applyTarget, renderFrame]);
+
   // Wheel scrolling listener
   useEffect(() => {
     const el = rootRef.current;
@@ -251,16 +358,17 @@ export const OptionWheel: React.FC<OptionWheelProps> = ({
     };
   }, [applyTarget]);
 
-  // Pointer drag events
+  // Pointer drag events (mouse/pen drag; mobile touch uses native vertical scroll-sync)
   const handlePointerDown = useCallback((e: React.PointerEvent<HTMLDivElement>) => {
     if (!cfgRef.current.draggable) return;
+    if (isMobileView && syncScrollOnMobile && e.pointerType === 'touch') return;
     dragRef.current = { y: e.clientY, start: targetRef.current, id: e.pointerId };
     dragMovedRef.current = false;
     setIsDragging(true);
     try {
       e.currentTarget.setPointerCapture(e.pointerId);
     } catch {}
-  }, []);
+  }, [isMobileView, syncScrollOnMobile]);
 
   const handlePointerMove = useCallback(
     (e: React.PointerEvent<HTMLDivElement>) => {
@@ -321,15 +429,6 @@ export const OptionWheel: React.FC<OptionWheelProps> = ({
     [applyTarget]
   );
 
-  // Initialize position on mount or when defaultSelected changes
-  useEffect(() => {
-    posRef.current = defaultSelected;
-    targetRef.current = defaultSelected;
-    selectedRef.current = defaultSelected;
-    setSelectedIndex(defaultSelected);
-    renderFrame();
-  }, [defaultSelected, items.length, renderFrame]);
-
   // Re-render when visual style props change
   useEffect(() => {
     renderFrame();
@@ -338,6 +437,8 @@ export const OptionWheel: React.FC<OptionWheelProps> = ({
   useEffect(
     () => () => {
       if (rafRef.current != null) cancelAnimationFrame(rafRef.current);
+      if (wheelTimerRef.current) clearTimeout(wheelTimerRef.current);
+      if (mobileSnapTimerRef.current) clearTimeout(mobileSnapTimerRef.current);
       audioRef.current?.pause();
     },
     []

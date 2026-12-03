@@ -151,41 +151,79 @@ export const SpecularButton: React.FC<SpecularButtonProps> = ({
     if (!btn || !fx) return;
 
     const dpr = window.devicePixelRatio || 1;
-    const renderer = new Renderer({ alpha: true, premultipliedAlpha: true, antialias: true, dpr });
-    const gl = renderer.gl;
-    gl.clearColor(0, 0, 0, 0);
-    gl.enable(gl.BLEND);
-    gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+    const canvas = document.createElement('canvas');
+    const contextAttrs: WebGLContextAttributes = {
+      alpha: true,
+      depth: true,
+      stencil: false,
+      antialias: true,
+      premultipliedAlpha: true,
+      preserveDrawingBuffer: false,
+      powerPreference: 'default'
+    };
 
-    const geometry = new Triangle(gl);
-    if ((geometry.attributes as Record<string, unknown>).uv) {
-      delete (geometry.attributes as Record<string, unknown>).uv;
+    let probeGl: WebGL2RenderingContext | null = null;
+    try {
+      probeGl = canvas.getContext('webgl2', contextAttrs);
+    } catch {
+      probeGl = null;
+    }
+    if (!probeGl) return;
+
+    let renderer: Renderer;
+    let program: Program;
+    let mesh: Mesh;
+
+    try {
+      renderer = new Renderer({
+        canvas,
+        alpha: true,
+        premultipliedAlpha: true,
+        antialias: true,
+        dpr
+      });
+      const gl = renderer.gl;
+      if (!gl) return;
+
+      gl.clearColor(0, 0, 0, 0);
+      gl.enable(gl.BLEND);
+      gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+
+      const geometry = new Triangle(gl);
+      if ((geometry.attributes as Record<string, unknown>).uv) {
+        delete (geometry.attributes as Record<string, unknown>).uv;
+      }
+
+      program = new Program(gl, {
+        vertex: VERT,
+        fragment: FRAG,
+        uniforms: {
+          uCenter: { value: [0, 0] },
+          uHalfSize: { value: [1, 1] },
+          uRadius: { value: 0 },
+          uAngle: { value: 2.4 },
+          uPx: { value: dpr },
+          uLineColor: { value: [1, 1, 1] },
+          uBaseColor: { value: [0.32, 0.32, 0.32] },
+          uIntensity: { value: 1 },
+          uShineSize: { value: 0.17 },
+          uShineFade: { value: 0.7 },
+          uThickness: { value: 1 },
+          uBaseWidth: { value: dpr }
+        }
+      });
+
+      mesh = new Mesh(gl, { geometry, program });
+      fx.appendChild(gl.canvas);
+    } catch {
+      if (canvas.parentNode === fx) fx.removeChild(canvas);
+      return;
     }
 
-    const program = new Program(gl, {
-      vertex: VERT,
-      fragment: FRAG,
-      uniforms: {
-        uCenter: { value: [0, 0] },
-        uHalfSize: { value: [1, 1] },
-        uRadius: { value: 0 },
-        uAngle: { value: 2.4 },
-        uPx: { value: dpr },
-        uLineColor: { value: [1, 1, 1] },
-        uBaseColor: { value: [0.32, 0.32, 0.32] },
-        uIntensity: { value: 1 },
-        uShineSize: { value: 0.17 },
-        uShineFade: { value: 0.7 },
-        uThickness: { value: 1 },
-        uBaseWidth: { value: dpr }
-      }
-    });
-
-    const mesh = new Mesh(gl, { geometry, program });
-    fx.appendChild(gl.canvas);
-
+    const gl = renderer.gl;
     const sizeRef = { w: 1, h: 1 };
     const resize = () => {
+      if (gl.isContextLost()) return;
       const rect = btn.getBoundingClientRect();
       const w = rect.width;
       const h = rect.height;
@@ -212,6 +250,7 @@ export const SpecularButton: React.FC<SpecularButtonProps> = ({
     const baseC = new Color();
 
     const drawFrame = (dt: number) => {
+      if (gl.isContextLost()) return;
       const p = propsRef.current;
 
       idleAngle += p.speed * dt;
@@ -238,7 +277,7 @@ export const SpecularButton: React.FC<SpecularButtonProps> = ({
 
     const update = (now: number) => {
       raf = 0;
-      if (!isVisible || document.hidden || btn.offsetParent === null) return;
+      if (!isVisible || document.hidden || btn.offsetParent === null || gl.isContextLost()) return;
       const dt = Math.min((now - last) / 1000, 0.05);
       last = now;
       drawFrame(dt);
@@ -249,7 +288,7 @@ export const SpecularButton: React.FC<SpecularButtonProps> = ({
     };
 
     const wake = () => {
-      if (!raf && isVisible && !document.hidden && btn.offsetParent !== null) {
+      if (!raf && isVisible && !document.hidden && btn.offsetParent !== null && !gl.isContextLost()) {
         last = performance.now();
         raf = requestAnimationFrame(update);
       }
@@ -294,7 +333,13 @@ export const SpecularButton: React.FC<SpecularButtonProps> = ({
       ro.disconnect();
       window.removeEventListener('pointermove', onPointerMove);
       if (gl.canvas.parentNode === fx) fx.removeChild(gl.canvas);
-      gl.getExtension('WEBGL_lose_context')?.loseContext();
+      try {
+        if (!gl.isContextLost()) {
+          gl.getExtension('WEBGL_lose_context')?.loseContext();
+        }
+      } catch {
+        // Ignore cleanup errors when context is already lost
+      }
     };
   }, []);
 

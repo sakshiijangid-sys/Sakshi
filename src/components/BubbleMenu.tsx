@@ -185,11 +185,11 @@ export const BubbleMenu: React.FC<BubbleMenuProps> = ({
   return (
     <>
       <nav className={containerClassName} style={style} aria-label="Main navigation">
-        <div className="bubble logo-bubble" aria-label="Logo" style={{ background: menuBg }}>
-          <span className="logo-content">
-            {typeof logo === 'string' ? <img src={logo} alt="Logo" className="bubble-logo" /> : logo}
-          </span>
-        </div>
+        {typeof logo === 'string' ? (
+          <img src={logo} alt="Logo" className="bubble-logo pointer-events-auto" />
+        ) : (
+          logo
+        )}
 
         <button
           type="button"

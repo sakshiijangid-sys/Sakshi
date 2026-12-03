@@ -14,7 +14,18 @@ var re = Math.PI * 2,
   V = (e, t, r) => [e[0] + t[0] * r, e[1] + t[1] * r, e[2] + t[2] * r],
   qe = (e) => e - re * Math.round(e / re);
 
+const LE_CACHE = new Map<string, string>();
+const CE_CACHE = new Map<number, string>();
+
 function le(e, t, r, n = 1) {
+  let qe_l = Math.round(e * 100);
+  let qt_c = Math.round(t * 200);
+  let qr_h = Math.round(((r % 360) + 360) % 360);
+  let qn_a = Math.round(U(n, 0, 1) * 100);
+  let cacheKey = `${qe_l}|${qt_c}|${qr_h}|${qn_a}`;
+  let cached = LE_CACHE.get(cacheKey);
+  if (cached !== undefined) return cached;
+
   let l = (r * Math.PI) / 180,
     o = Math.cos(l),
     s = Math.sin(l),
@@ -43,10 +54,20 @@ function le(e, t, r, n = 1) {
     x = x <= 0.0031308 ? 12.92 * x : 1.055 * Math.pow(x, 1 / 2.4) - 0.055;
     return Math.round(x * 255);
   };
-  return `rgba(${h(a)},${h(b)},${h(d)},${n})`;
+  let out = `rgba(${h(a)},${h(b)},${h(d)},${(qn_a / 100).toFixed(2)})`;
+  if (LE_CACHE.size > 4096) LE_CACHE.clear();
+  LE_CACHE.set(cacheKey, out);
+  return out;
 }
 
-var Ce = (e) => `rgba(255,255,255,${U(e, 0, 1).toFixed(3)})`,
+var Ce = (e) => {
+    let q = Math.round(U(e, 0, 1) * 200);
+    let cached = CE_CACHE.get(q);
+    if (cached !== undefined) return cached;
+    let out = `rgba(255,255,255,${(q / 200).toFixed(3)})`;
+    CE_CACHE.set(q, out);
+    return out;
+  },
   Ke = (e, t) => (((t - e) % 360) + 540) % 360 - 180;
 
 function Vt(e, t) {
@@ -266,17 +287,20 @@ function ft(e, t, r, n, l = 1, o = 1, s = 0) {
     h = (i) => y(l, o, U((i - s) / (1 - s), 0, 1)),
     x = h(0.8),
     A = b ? t.hue : t.hue + Ke(t.hue, r.hues[0]) * 0.3,
-    v = n * (1 - 0.45 * (t.fog / 6)),
-    M = 1 - t.facing,
+    v = n * (1 - 0.45 * (t.fog / 6));
+  if (v <= 0.01) return;
+  let M = 1 - t.facing,
     u = (i) => {
       let f = e.createLinearGradient(t.top[0], t.top[1], t.bot[0], t.bot[1]);
-      for (let m = 0; m <= 4; m++) f.addColorStop(m / 4, i(m / 4));
+      f.addColorStop(0, i(0));
+      f.addColorStop(0.5, i(0.5));
+      f.addColorStop(1, i(1));
       return f;
     },
     R = (i) => {
       let f = e.createLinearGradient(t.top[0], t.top[1], t.bot[0], t.bot[1]);
-      for (let m = 0; m <= 6; m++) {
-        let G = m / 6,
+      for (let m = 0; m <= 4; m++) {
+        let G = m / 4,
           I = b ? 300 - G * 300 + t.spec * 60 : t.hue + (G - 0.5) * 110;
         f.addColorStop(G, le(a ? 0.84 : 0.72, a ? 0.1 : 0.16, I, i * h(G)));
       }
@@ -312,25 +336,25 @@ function ft(e, t, r, n, l = 1, o = 1, s = 0) {
       (e.globalAlpha = v),
       (e.fillStyle = u((i) => Ce((0.26 + 0.2 * M) * Math.max(0, 1 - i * 2.2) * h(i)))),
       e.fill();
-  e.globalCompositeOperation = "screen";
-  let S = e.createLinearGradient(t.specA[0], t.specA[1], t.specB[0], t.specB[1]);
-  if (
-    (S.addColorStop(0, Ce((a ? 0.38 : 0.5) * t.spec * x)),
-    S.addColorStop(0.36, "rgba(255,255,255,0)"),
-    (e.globalAlpha = v),
-    (e.fillStyle = S),
-    e.fill(),
-    (e.globalCompositeOperation = "source-over"),
-    (e.lineWidth = 1),
-    (e.strokeStyle = r.prism ? R(a ? 0.85 : 0.7) : u((i) => C(0.94, (a ? 0.62 + 0.25 * t.lift : 0.75) * h(i)))),
-    (e.globalAlpha = v),
-    e.stroke(),
-    Je(e, t.hull),
-    (e.globalAlpha = (a ? 0.18 : 0.28) * v),
-    (e.strokeStyle = a ? Ce(1) : u((i) => le(0.58, d * 1.1, A, h(i)))),
-    e.stroke(),
-    r.labels.length && n === 1 && t.lift > 0.02 && t.facing > 0.2)
-  ) {
+  if (t.spec * x > 0.025) {
+    e.globalCompositeOperation = "screen";
+    let S = e.createLinearGradient(t.specA[0], t.specA[1], t.specB[0], t.specB[1]);
+    S.addColorStop(0, Ce((a ? 0.38 : 0.5) * t.spec * x));
+    S.addColorStop(0.36, "rgba(255,255,255,0)");
+    e.globalAlpha = v;
+    e.fillStyle = S;
+    e.fill();
+  }
+  e.globalCompositeOperation = "source-over";
+  e.lineWidth = 1;
+  e.strokeStyle = r.prism ? R(a ? 0.85 : 0.7) : u((i) => C(0.94, (a ? 0.62 + 0.25 * t.lift : 0.75) * h(i)));
+  e.globalAlpha = v;
+  e.stroke();
+  Je(e, t.hull);
+  e.globalAlpha = (a ? 0.18 : 0.28) * v;
+  e.strokeStyle = a ? Ce(1) : u((i) => le(0.58, d * 1.1, A, h(i)));
+  e.stroke();
+  if (r.labels.length && n === 1 && t.lift > 0.02 && t.facing > 0.2) {
     let i = r.labels[t.i % r.labels.length];
     if (i) {
       let [f, m] = t.ex,
@@ -351,16 +375,26 @@ function ft(e, t, r, n, l = 1, o = 1, s = 0) {
   e.globalAlpha = 1;
 }
 
-function Gt(e, t, r, n, l, o, s, a, b) {
+function Gt(e, t, r, n, l, o, s, a, b, bgCache?: { w: number; h: number; bg: string; grad: CanvasGradient | null }) {
   let d = l.theme === "dark",
     h = ct(l.background ?? "", d ? [13, 9, 11] : [244, 244, 246]),
     x = (C) => `rgba(${h[0]},${h[1]},${h[2]},${C})`;
   if (((e.globalAlpha = 1), (e.globalCompositeOperation = "source-over"), l.background)) {
-    // Rich obsidian & wine radial gradient background:
-    let C = e.createRadialGradient(t * 0.5, r * 0.46, 0, t * 0.5, r * 0.5, Math.max(t, r) * 0.85);
-    C.addColorStop(0, d ? "#1C1217" : "#ffffff");
-    C.addColorStop(0.5, d ? "#140D11" : "#fbf9f5");
-    C.addColorStop(1, l.background);
+    let C: CanvasGradient;
+    if (bgCache && bgCache.grad && bgCache.w === t && bgCache.h === r && bgCache.bg === l.background) {
+      C = bgCache.grad;
+    } else {
+      C = e.createRadialGradient(t * 0.5, r * 0.46, 0, t * 0.5, r * 0.5, Math.max(t, r) * 0.85);
+      C.addColorStop(0, d ? "#1C1217" : "#ffffff");
+      C.addColorStop(0.5, d ? "#140D11" : "#fbf9f5");
+      C.addColorStop(1, l.background);
+      if (bgCache) {
+        bgCache.w = t;
+        bgCache.h = r;
+        bgCache.bg = l.background;
+        bgCache.grad = C;
+      }
+    }
     e.fillStyle = C;
     e.fillRect(0, 0, t, r);
   } else e.clearRect(0, 0, t, r);
@@ -465,8 +499,14 @@ function Kt(e) {
   };
 }
 
+const TEXT_WRAP_CACHE = new Map<string, string[]>();
+
 // Text word-wrapper for canvas to prevent clipping on mobile screens
 function wrapCanvasText(ctx, text, maxWidth) {
+  let cacheKey = `${ctx.font}|${Math.round(maxWidth)}|${text}`;
+  let cached = TEXT_WRAP_CACHE.get(cacheKey);
+  if (cached) return cached;
+
   let words = text.split(" ");
   let lines = [];
   let currentLine = words[0] || "";
@@ -481,6 +521,8 @@ function wrapCanvasText(ctx, text, maxWidth) {
     }
   }
   lines.push(currentLine);
+  if (TEXT_WRAP_CACHE.size > 128) TEXT_WRAP_CACHE.clear();
+  TEXT_WRAP_CACHE.set(cacheKey, lines);
   return lines;
 }
 
@@ -505,7 +547,8 @@ function It(e: any, t: any = {}, r: any = {}) {
     i = 0,
     f = -1,
     m = [],
-    G = dt("triangle", n.size, (n.size * Math.sqrt(3)) / 2, n.corner, 4);
+    G = dt("triangle", n.size, (n.size * Math.sqrt(3)) / 2, n.corner, 3),
+    cachedBg = { w: 0, h: 0, bg: "", grad: null as CanvasGradient | null };
 
   function I() {
     h && !d && (d = requestAnimationFrame(Ge));
@@ -585,14 +628,15 @@ function It(e: any, t: any = {}, r: any = {}) {
   }
 
   function pe(c) {
-    x < 0 && (x = c);
-    let g = Math.min(0.1, Math.max(0.001, (c - A) / 1000));
+    if (x < 0) { x = c; A = c; }
+    else if (A <= 0) { A = c; }
+    let g = Math.min(0.05, Math.max(0.001, (c - A) / 1000));
     A = c;
     let P = ((c - x) / 1000) * n.speed,
-      w = 1 - Math.exp(-g * 5);
+      w = 1 - Math.exp(-g * 6);
     (M.x += (M.tx - M.x) * w), (M.y += (M.ty - M.y) * w), u.on || ((R += C * g), (C *= Math.exp(-g * 2.4)));
     let D = n.mode === "auto" ? ye(P) : S;
-    i = n.reducedMotion ? D : i + (D - i) * (1 - Math.exp(-g * 7));
+    i = n.reducedMotion ? D : i + (D - i) * (1 - Math.exp(-g * 8.5));
     let T = i,
       $ = n.steps.length,
       L = 0.65,
@@ -627,9 +671,12 @@ function It(e: any, t: any = {}, r: any = {}) {
       ve = y(n.distance, n.distance * 1.05, B),
       Ue = (et * je) / (ve - me * 0.2),
       Bt = Ue * 0.86;
-    o.font = `500 ${Bt.toFixed(1)}px ${n.font}`;
-    let vt = n.wordmark ? o.measureText(n.wordmark).width * 0.97 : 0,
-      Pt = Ue * 0.26,
+    let vt = 0;
+    if (n.wordmark && n.wordmarkSide !== "center") {
+      o.font = `500 ${Bt.toFixed(1)}px ${n.font}`;
+      vt = o.measureText(n.wordmark).width * 0.97;
+    }
+    let Pt = Ue * 0.26,
       Dt = n.wordmarkSide === "center" ? Ue * (2 / Math.sqrt(3)) : Ue * (2 / Math.sqrt(3)) + (n.wordmark ? Pt + vt : 0),
       wt = Math.min(1, (s * (oe ? 0.48 : 0.38)) / Math.max(1, Dt), (a * (oe ? 0.25 : 0.28)) / Math.max(1, Ue));
     ve = y(ve, ve / wt, B);
@@ -714,7 +761,7 @@ function It(e: any, t: any = {}, r: any = {}) {
     ot.sort((p, E) => E.depth - p.depth),
       rt.sort((p, E) => E.depth - p.depth),
       o.setTransform(b, 0, 0, b, 0, 0),
-      Gt(o, s, a, be, { theme: "dark", background: n.background, grid: n.grid }, yt, Se * 0.5 + 2.4, Se * 0.5 + 1.6, (Se * 0.75 * je) / (ve + 0.5)),
+      Gt(o, s, a, be, { theme: "dark", background: n.background, grid: n.grid }, yt, Se * 0.5 + 2.4, Se * 0.5 + 1.6, (Se * 0.75 * je) / (ve + 0.5), cachedBg),
       B > 0 && ((o.fillStyle = `rgba(13,9,11,${B.toFixed(3)})`), o.fillRect(0, 0, s, a));
     for (let p of rt) ft(o, p, He, 0.4 * (1 - B) * st[p.i], 0, 0.5, 0.5);
     for (let p of ot) ft(o, p, He, st[p.i]);
@@ -913,7 +960,7 @@ function It(e: any, t: any = {}, r: any = {}) {
     {
       render: pe,
       start() {
-        (h = !0), I();
+        (h = !0), (A = 0), I();
       },
       stop() {
         (h = !1), cancelAnimationFrame(d), (d = 0);
@@ -923,7 +970,7 @@ function It(e: any, t: any = {}, r: any = {}) {
         let g = n.interactive,
           P = c.steps !== void 0 || c.sides !== void 0;
         Object.assign(n, c),
-          (c.size !== void 0 || c.corner !== void 0) && (G = dt("triangle", n.size, (n.size * Math.sqrt(3)) / 2, n.corner, 4)),
+          (c.size !== void 0 || c.corner !== void 0) && (G = dt("triangle", n.size, (n.size * Math.sqrt(3)) / 2, n.corner, 3)),
           P && ue(),
           c.maxDpr !== void 0 && N(),
           g !== n.interactive && (Ee(), $e()),
@@ -954,15 +1001,8 @@ export const GlassAssembly: React.FC<GlassAssemblyProps> = ({
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const assemblyRef = useRef<any>(null);
   const hasAutoTransitionedRef = useRef(false);
-  const [progress, setProgress] = useState(0);
-  const [activePhaseIndex, setActivePhaseIndex] = useState(0);
-
-  const phaseNames = [
-    { title: "Scaffolding", short: "01 Scaffolding" },
-    { title: "Pipeline", short: "02 Pipeline" },
-    { title: "Defensive Review", short: "03 Defensive" },
-    { title: "Edge Performance", short: "04 Edge" }
-  ];
+  const [showHeadline, setShowHeadline] = useState(false);
+  const [hideScrollHint, setHideScrollHint] = useState(false);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -989,11 +1029,6 @@ export const GlassAssembly: React.FC<GlassAssemblyProps> = ({
         wordmark: "SAKSHI",
         wordmarkSide: "center",
         invert: false
-      },
-      {
-        onPhase: (phaseIdx: number) => {
-          setActivePhaseIndex(Math.min(3, Math.max(0, phaseIdx)));
-        }
       }
     );
 
@@ -1014,36 +1049,30 @@ export const GlassAssembly: React.FC<GlassAssemblyProps> = ({
       visibilityObserver.observe(containerRef.current);
     }
 
-    let rafId = 0;
     const handleScroll = () => {
-      if (rafId) return;
-      rafId = requestAnimationFrame(() => {
-        rafId = 0;
-        const container = containerRef.current;
-        if (!container) return;
-        const rect = container.getBoundingClientRect();
-        const totalScrollable = rect.height - window.innerHeight;
-        if (totalScrollable <= 0) return;
+      const container = containerRef.current;
+      if (!container) return;
+      const rect = container.getBoundingClientRect();
+      const totalScrollable = rect.height - window.innerHeight;
+      if (totalScrollable <= 0) return;
 
-        // Current scroll within pinned container
-        const currentScroll = -rect.top;
-        const p = Math.min(1, Math.max(0, currentScroll / totalScrollable));
-        setProgress(p);
+      // Update target scroll progress directly without continuous React re-renders
+      const currentScroll = -rect.top;
+      const p = Math.min(1, Math.max(0, currentScroll / totalScrollable));
+      instance.setProgress(p);
 
-        // Active phase (0 to 3, or assembled > 0.65)
-        const phase = p >= 0.65 ? 3 : Math.min(3, Math.floor(p / (0.65 / 4)));
-        setActivePhaseIndex(phase);
+      const nextHeadline = p >= 0.68;
+      const nextHideHint = p > 0.06;
+      setShowHeadline((prev) => (prev === nextHeadline ? prev : nextHeadline));
+      setHideScrollHint((prev) => (prev === nextHideHint ? prev : nextHideHint));
 
-        instance.setProgress(p);
-
-        // When the animation completes at the end of the pinned scroll, glide seamlessly into next section
-        if (p >= 0.985 && !hasAutoTransitionedRef.current) {
-          hasAutoTransitionedRef.current = true;
-          handleScrollToNext();
-        } else if (p < 0.90) {
-          hasAutoTransitionedRef.current = false;
-        }
-      });
+      // When the animation completes at the end of the pinned scroll, glide seamlessly into next section
+      if (p >= 0.985 && !hasAutoTransitionedRef.current) {
+        hasAutoTransitionedRef.current = true;
+        handleScrollToNext();
+      } else if (p < 0.90) {
+        hasAutoTransitionedRef.current = false;
+      }
     };
 
     const handleResize = () => {
@@ -1059,26 +1088,9 @@ export const GlassAssembly: React.FC<GlassAssemblyProps> = ({
       visibilityObserver.disconnect();
       window.removeEventListener("scroll", handleScroll);
       window.removeEventListener("resize", handleResize);
-      if (rafId) cancelAnimationFrame(rafId);
       instance.destroy();
     };
   }, []);
-
-  // Jump to specific workflow phase
-  const handleJumpToPhase = (phaseIdx: number) => {
-    const container = containerRef.current;
-    if (!container) return;
-    const rect = container.getBoundingClientRect();
-    const currentScrollY = window.scrollY;
-    const containerTopY = currentScrollY + rect.top;
-    const totalScrollable = rect.height - window.innerHeight;
-    const targetP = phaseIdx * (0.65 / 4) + 0.04;
-
-    window.scrollTo({
-      top: containerTopY + targetP * totalScrollable,
-      behavior: "smooth"
-    });
-  };
 
   // Smooth continuation to next section once assembly is complete
   const handleScrollToNext = () => {
@@ -1101,22 +1113,22 @@ export const GlassAssembly: React.FC<GlassAssemblyProps> = ({
         {/* Canvas for 3D scattered glass pieces converging into mark */}
         <canvas
           ref={canvasRef}
-          className="absolute inset-0 w-full h-full block cursor-grab active:cursor-grabbing touch-pan-y"
+          className="absolute inset-0 w-full h-full block cursor-grab active:cursor-grabbing touch-pan-y will-change-transform transform-gpu"
           aria-label="Interactive 3D Glass Assembly revealing AI workflow pointers"
         />
 
         {/* Top Outer Padding Gradient Ambient Overlay */}
-        <div className="absolute top-0 left-0 right-0 h-44 bg-gradient-to-b from-[#8C2D40]/30 via-[#6B1D2F]/15 to-transparent pointer-events-none z-10" />
-        <div className="absolute -top-32 -left-32 w-96 h-96 bg-[#6B1D2F]/25 rounded-full blur-3xl pointer-events-none z-10" />
-        <div className="absolute top-0 left-1/3 w-[600px] h-[180px] bg-gradient-to-r from-[#8C2D40]/35 via-[#E07A5F]/20 to-[#6B1D2F]/30 rounded-full blur-3xl pointer-events-none z-10" />
+        <div className="absolute top-0 left-0 right-0 h-44 bg-gradient-to-b from-[#8C2D40]/30 via-[#6B1D2F]/15 to-transparent pointer-events-none z-10 transform-gpu" />
+        <div className="absolute -top-32 -left-32 w-96 h-96 bg-[#6B1D2F]/25 rounded-full blur-3xl pointer-events-none z-10 transform-gpu" />
+        <div className="absolute top-0 left-1/3 w-[600px] h-[180px] bg-gradient-to-r from-[#8C2D40]/35 via-[#E07A5F]/20 to-[#6B1D2F]/30 rounded-full blur-3xl pointer-events-none z-10 transform-gpu" />
 
         {/* Bottom Outer Padding Gradient Ambient Overlay */}
-        <div className="absolute bottom-0 left-0 right-0 h-44 bg-gradient-to-t from-[#8C2D40]/30 via-[#6B1D2F]/15 to-transparent pointer-events-none z-10" />
-        <div className="absolute -bottom-32 -right-32 w-96 h-96 bg-rose-950/30 rounded-full blur-3xl pointer-events-none z-10" />
-        <div className="absolute bottom-0 right-1/4 w-[600px] h-[180px] bg-gradient-to-r from-[#6B1D2F]/30 via-[#E07A5F]/20 to-[#8C2D40]/35 rounded-full blur-3xl pointer-events-none z-10" />
+        <div className="absolute bottom-0 left-0 right-0 h-44 bg-gradient-to-t from-[#8C2D40]/30 via-[#6B1D2F]/15 to-transparent pointer-events-none z-10 transform-gpu" />
+        <div className="absolute -bottom-32 -right-32 w-96 h-96 bg-rose-950/30 rounded-full blur-3xl pointer-events-none z-10 transform-gpu" />
+        <div className="absolute bottom-0 right-1/4 w-[600px] h-[180px] bg-gradient-to-r from-[#6B1D2F]/30 via-[#E07A5F]/20 to-[#8C2D40]/35 rounded-full blur-3xl pointer-events-none z-10 transform-gpu" />
 
         {/* Top Wave Curve Divider (Curvy top styling like AI speed + human engineering section) */}
-        <div className="absolute top-0 left-0 right-0 w-full overflow-hidden leading-none z-20 pointer-events-none -translate-y-[1px]">
+        <div className="absolute top-0 left-0 right-0 w-full overflow-hidden leading-none z-20 pointer-events-none -translate-y-[1px] transform-gpu">
           <svg
             className="relative block w-full h-[60px] sm:h-[80px] md:h-[110px]"
             viewBox="0 0 1440 130"
@@ -1226,34 +1238,9 @@ export const GlassAssembly: React.FC<GlassAssemblyProps> = ({
         </div>
 
         {/* Top Header Overlays: Floating gracefully below the top wave curve */}
-        <div className="relative z-30 pt-16 sm:pt-20 md:pt-24 px-4 sm:px-6 md:px-8 flex items-center justify-between sm:justify-center pointer-events-none">
-          {/* Interactive Phase Indicator Tabs (Centered) */}
-          <div className="flex items-center justify-center gap-1.5 sm:gap-2 pointer-events-auto mx-auto backdrop-blur-md bg-stone-950/40 p-1.5 rounded-full border border-stone-800/60 shadow-lg">
-            {phaseNames.map((phase, idx) => {
-              const isActive = activePhaseIndex === idx && progress < 0.85;
-              const isPast = progress >= (idx + 1) * (0.65 / 4);
-              return (
-                <button
-                  key={idx}
-                  onClick={() => handleJumpToPhase(idx)}
-                  className={`px-2.5 sm:px-3 py-1 rounded-full text-xs font-mono transition-all duration-300 cursor-pointer ${
-                    isActive
-                      ? "bg-[#8C2D40] text-white border border-[#C0425E] shadow-[0_0_15px_rgba(192,66,94,0.4)]"
-                      : isPast
-                      ? "bg-stone-900/80 text-stone-300 border border-stone-800 hover:border-stone-700"
-                      : "bg-stone-950/60 text-stone-500 border border-stone-900 hover:border-stone-800"
-                  }`}
-                  title={`Jump to Phase 0${idx + 1}: ${phase.title}`}
-                >
-                  <span className="hidden md:inline">{phase.short}</span>
-                  <span className="md:hidden">0{idx + 1}</span>
-                </button>
-              );
-            })}
-          </div>
-
+        <div className="relative z-30 pt-16 sm:pt-20 md:pt-24 px-4 sm:px-6 md:px-8 flex items-center justify-end pointer-events-none">
           {/* Interaction Guide (Subtle, desktop only on far right) */}
-          <div className="hidden lg:flex items-center space-x-2 text-stone-400/70 text-xs font-mono bg-stone-950/60 backdrop-blur-md px-3 py-1.5 rounded-full border border-stone-800 absolute right-4 sm:right-6 md:right-8">
+          <div className="hidden lg:flex items-center space-x-2 text-stone-400/70 text-xs font-mono bg-stone-950/60 backdrop-blur-md px-3 py-1.5 rounded-full border border-stone-800">
             <span>Drag to Orbit / Scroll to Assemble</span>
           </div>
         </div>
@@ -1261,7 +1248,7 @@ export const GlassAssembly: React.FC<GlassAssemblyProps> = ({
         {/* Assembled Typography: Only "FULL STACK AI ARCHITECTURE" after animation */}
         <div
           className={`absolute z-30 transition-all duration-700 ease-out pointer-events-none ${
-            progress >= 0.68
+            showHeadline
               ? "opacity-100 translate-y-0 pointer-events-auto"
               : "opacity-0 translate-y-8"
           } 
@@ -1280,7 +1267,7 @@ export const GlassAssembly: React.FC<GlassAssemblyProps> = ({
           <div
             className={
               "transition-all duration-500 flex flex-col items-center space-y-2 " +
-              (progress > 0.06 ? "opacity-0 translate-y-4 pointer-events-none" : "opacity-80 translate-y-0")
+              (hideScrollHint ? "opacity-0 translate-y-4 pointer-events-none" : "opacity-80 translate-y-0")
             }
           >
             <span className="text-[#FDFBF7] text-xs font-mono tracking-widest uppercase">
