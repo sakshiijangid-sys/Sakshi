@@ -6,23 +6,20 @@
 import React, { Suspense, lazy, useEffect, useRef, useState } from "react";
 import TrueFocus from "./components/TrueFocus";
 import GradualBlur from "./components/GradualBlur";
-import type { CardStackItem } from "./components/ui/card-stack";
+import { CardStack, type CardStackItem } from "./components/ui/card-stack";
 import SpecularButton from "./components/SpecularButton";
 import BubbleMenu from "./components/BubbleMenu";
 import BlurText from "./components/BlurText";
 import FlowerCTAWrapper from "./components/FlowerClusterPopup";
 import ProofArcMarquee from "./components/ProofArcMarquee";
 import PublishedProjectsShowcase, { type PublishedProjectItem } from "./components/PublishedProjectsShowcase";
+import GlassAssembly from "./components/GlassAssembly";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
 
-const CardStack = lazy(() =>
-  import("./components/ui/card-stack").then((m) => ({ default: m.CardStack }))
-);
 const OptionWheel = lazy(() => import("./components/OptionWheel"));
 const ParticleText = lazy(() => import("./components/ParticleText"));
-const GlassAssembly = lazy(() => import("./components/GlassAssembly"));
 const SwarmCursor = lazy(() => import("./components/SwarmCursor"));
 import { 
   Mail, 
@@ -1198,14 +1195,12 @@ export default function App() {
         </div>
 
         <div className="w-full relative overflow-x-clip">
-          <Suspense fallback={<div className="w-full h-screen bg-[#0D090B]" />}>
-            <GlassAssembly nextSectionId="education" />
-          </Suspense>
+          <GlassAssembly nextSectionId="education" />
         </div>
       </section>
 
       {/* Certifications & Credentials */}
-      <section id="education" className="py-24 bg-white border-t border-stone-100 overflow-hidden">
+      <section id="education" className="-mt-[1px] py-24 bg-white overflow-x-clip">
         <div className="max-w-6xl mx-auto px-6 md:px-20 mb-6">
           <div className="flex items-center space-x-4 mb-3">
             <div className="h-[1px] w-12 bg-[#6B1D2F]" />
@@ -1225,34 +1220,32 @@ export default function App() {
         </div>
 
         <div className="w-full px-4 sm:px-6 md:px-12 pt-4 pb-2">
-          <Suspense fallback={<div style={{ height: stackDimensions.height + 90 }} />}>
-            <CardStack
-              items={CREDENTIAL_STACK_ITEMS}
-              initialIndex={0}
-              maxVisible={5}
-              cardWidth={stackDimensions.width}
-              cardHeight={stackDimensions.height}
-              overlap={0.48}
-              spreadDeg={42}
-              depthPx={130}
-              autoAdvance
-              intervalMs={2600}
-              pauseOnHover
-              showDots
-              renderCard={(item, { active }) => (
-                <div className="h-full w-full overflow-hidden bg-white">
-                  <img
-                    src={item.imageSrc}
-                    alt={item.title}
-                    className="h-full w-full object-contain"
-                    draggable={false}
-                    loading={active ? "eager" : "lazy"}
-                    decoding="async"
-                  />
-                </div>
-              )}
-            />
-          </Suspense>
+          <CardStack
+            items={CREDENTIAL_STACK_ITEMS}
+            initialIndex={0}
+            maxVisible={5}
+            cardWidth={stackDimensions.width}
+            cardHeight={stackDimensions.height}
+            overlap={0.48}
+            spreadDeg={42}
+            depthPx={130}
+            autoAdvance
+            intervalMs={2600}
+            pauseOnHover
+            showDots
+            renderCard={(item) => (
+              <div className="h-full w-full overflow-hidden bg-white">
+                <img
+                  src={item.imageSrc}
+                  alt={item.title}
+                  className="h-full w-full object-contain"
+                  draggable={false}
+                  loading="eager"
+                  decoding="async"
+                />
+              </div>
+            )}
+          />
         </div>
       </section>
 

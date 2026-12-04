@@ -995,12 +995,10 @@ export interface GlassAssemblyProps {
 
 export const GlassAssembly: React.FC<GlassAssemblyProps> = ({
   className = "",
-  nextSectionId = "education"
 }) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const assemblyRef = useRef<any>(null);
-  const hasAutoTransitionedRef = useRef(false);
   const [showHeadline, setShowHeadline] = useState(false);
   const [hideScrollHint, setHideScrollHint] = useState(false);
 
@@ -1065,14 +1063,6 @@ export const GlassAssembly: React.FC<GlassAssemblyProps> = ({
       const nextHideHint = p > 0.06;
       setShowHeadline((prev) => (prev === nextHeadline ? prev : nextHeadline));
       setHideScrollHint((prev) => (prev === nextHideHint ? prev : nextHideHint));
-
-      // When the animation completes at the end of the pinned scroll, glide seamlessly into next section
-      if (p >= 0.985 && !hasAutoTransitionedRef.current) {
-        hasAutoTransitionedRef.current = true;
-        handleScrollToNext();
-      } else if (p < 0.90) {
-        hasAutoTransitionedRef.current = false;
-      }
     };
 
     const handleResize = () => {
@@ -1092,21 +1082,10 @@ export const GlassAssembly: React.FC<GlassAssemblyProps> = ({
     };
   }, []);
 
-  // Smooth continuation to next section once assembly is complete
-  const handleScrollToNext = () => {
-    if (!nextSectionId) return;
-    const el = document.getElementById(nextSectionId);
-    if (el) {
-      el.scrollIntoView({ behavior: "smooth" });
-    } else {
-      window.scrollBy({ top: window.innerHeight, behavior: "smooth" });
-    }
-  };
-
   return (
     <div
       ref={containerRef}
-      className={"relative w-full h-[440vh] " + className}
+      className={"relative w-full h-[380vh] " + className}
     >
       {/* Sticky Screen Viewport: Full-bleed edge-to-edge viewport with curvy top & bottom dividers */}
       <div className="sticky top-0 h-screen w-full bg-[#0D090B] overflow-hidden flex flex-col justify-between">
